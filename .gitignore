@@ -1,0 +1,11 @@
+# Node
+node_modules/
+
+# Reports generados
+reports/*.json
+
+# Mac
+.DS_Store
+
+# Logs
+*.log

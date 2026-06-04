@@ -1,0 +1,91 @@
+CONCLUSIONES Y HALLAZGOS
+=========================
+Proyecto : K6 Load Test - FakeStore Login
+Herramienta: K6
+Fecha    : Junio 2026
+Autor    : Kevin Huamani
+
+-------------------------------------------------------
+1. HALLAZGOS TÉCNICOS
+-------------------------------------------------------
+
+1.1 Comportamiento del servicio bajo carga
+    El servicio de login de fakestoreapi.com respondio
+    de forma estable durante los 30 segundos de prueba
+    con 22 TPS configurados. Se ejecutaron 661 peticiones
+    sin ningun error HTTP, lo que demuestra que el servicio
+    soporta esta carga sin degradacion ni caidas.
+    Los tiempos de respuesta se mantuvieron consistentes
+    entre 344ms y 766ms durante toda la ejecucion, sin
+    picos que indicaran saturacion del servidor.
+
+1.2 TPS alcanzados vs objetivo
+    Se configuraron 22 TPS para garantizar superar el
+    umbral minimo de 20 TPS requerido. El resultado fue
+    21.67 TPS reales, superando el objetivo con un margen
+    del 8.35%. La diferencia entre los 22 configurados y
+    los 21.67 obtenidos se debe a la latencia de red y
+    al tiempo de procesamiento del servidor, lo cual es
+    comportamiento normal en pruebas de carga reales.
+
+1.3 Status code 201 en lugar de 200
+    La API devuelve HTTP 201 para el endpoint de login
+    exitoso en lugar del estandar 200. Esto es un hallazgo
+    relevante ya que no sigue la convencion REST estandar
+    donde 200 (OK) se usa para operaciones exitosas y 201
+    (Created) para creacion de recursos. Es importante
+    documentarlo para que los consumidores de la API lo
+    contemplen en sus integraciones y validaciones.
+
+1.4 Parametrizacion desde CSV
+    Se utilizo SharedArray de k6 para cargar las 5
+    credenciales desde users.csv. Los usuarios se
+    distribuyen ciclicamente entre los VUs usando
+    __VU % users.length, garantizando que todos los
+    usuarios del CSV participen en la prueba y simulando
+    un escenario mas realista de multiples usuarios
+    autenticandose concurrentemente.
+
+1.5 Generacion de grafico desde datos reales
+    Se implemento un script Python (generate_chart.py)
+    que lee el archivo metrics.csv generado por k6 con
+    el flag --out csv y produce un grafico de dos paneles:
+    VUs vs HTTP Requests/s y Tiempo de Respuesta por
+    segundo. Esto permite visualizar el comportamiento
+    real del sistema segundo a segundo, no valores
+    estimados, lo que da mayor valor a la evidencia
+    presentada en el informe.
+
+-------------------------------------------------------
+2. CONCLUSIONES
+-------------------------------------------------------
+
+    La prueba de carga del servicio de login paso todos
+    los umbrales definidos. Con 661 peticiones en 30
+    segundos, 21.67 TPS alcanzados, 0% de errores y un
+    p95 de 483ms muy por debajo del limite de 1500ms,
+    el servicio demostro ser estable y performante bajo
+    la carga evaluada.
+
+    K6 es una herramienta muy eficiente para pruebas de
+    carga. Su sintaxis en JavaScript es familiar para
+    equipos de QA con experiencia en automatizacion web.
+    El uso de SharedArray para datos parametrizados desde
+    CSV, el executor constant-arrival-rate para controlar
+    TPS exactos, y el handleSummary para reportes
+    personalizados hacen de k6 una opcion completa para
+    pruebas de rendimiento en entornos modernos.
+
+    La combinacion de k6 con Python para generacion de
+    graficos desde el CSV de metricas agrega valor al
+    proceso de analisis, permitiendo identificar patrones
+    de comportamiento segundo a segundo que no son visibles
+    en el resumen final de la prueba.
+
+    El margen del 68% entre el p95 obtenido (483ms) y el
+    umbral maximo (1500ms) sugiere que el servicio podria
+    soportar una carga mayor sin incumplir los criterios
+    de aceptacion de tiempo de respuesta, lo que abre la
+    puerta a una siguiente prueba con mayor TPS para
+    determinar la capacidad real del sistema.
+
